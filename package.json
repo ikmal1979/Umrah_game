@@ -1,0 +1,17 @@
+{
+  "name": "misi-umrah",
+  "version": "1.0.0",
+  "description": "MISI UMRAH - permainan pendidikan 3D (Pendidikan Islam Tingkatan 4 KSSM)",
+  "main": "index.js",
+  "scripts": {
+    "build:models": "node tools/build-models.mjs",
+    "start": "npx --yes http-server -c-1 -p 8080 ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "type": "module"
+}
