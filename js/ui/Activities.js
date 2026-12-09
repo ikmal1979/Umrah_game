@@ -1,11 +1,11 @@
 // Learning activity engine. Each activity type renders into the shared modal and
 // resolves to { completed, pct (0-100 or null), effects[] }.
-import { ARABIC } from '../data/content.js';
 import { el, esc } from './UI.js';
+import { recitationHTML } from './Recitation.js';
 
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const FACES = { ustaz: '🧔🏽', ustaz2: '👳🏽', ustaz3: '🧔🏻', ustazah: '🧕🏻', pakcik: '👴🏽', default: '🧑🏽' };
-const arabicHTML = (key) => `<div class="arabic">${ARABIC[key] || key}</div>`;
+const arabicHTML = (key, opts) => recitationHTML(key, opts);
 
 export class ActivityRunner {
   constructor(ui, sfx, progress) { this.ui = ui; this.sfx = sfx; this.progress = progress; this.modal = ui.modal; }
@@ -97,7 +97,7 @@ export class ActivityRunner {
       let html = this._dots(info);
       for (const s of act.sections) {
         if (s.h) html += `<h3>${esc(s.h)}</h3>`;
-        if (s.arabic) html += arabicHTML(s.arabic);
+        if (s.arabic) html += arabicHTML(s.arabic, { makna: !(s.p && s.p.includes('"')) });
         if (s.p) html += `<p>${s.p}</p>`;
         if (s.list) html += `<ul>${s.list.map((x) => `<li>${x}</li>`).join('')}</ul>`;
       }

@@ -344,3 +344,27 @@ input.name-input { width: 100%; padding: 14px; font-size: 18px; border-radius: 1
   #prompt, body.touch #prompt { bottom: calc(160px + var(--safe-b)); font-size: 14px; white-space: nowrap; max-width: 94vw; }
   #toasts { top: calc(150px + var(--safe-t)); }
 }
+
+/* ---------- recitation (rumi, meaning, audio) ---------- */
+.rumi { text-align: center; font-style: italic; color: #fff; font-size: 15px; margin: -2px 0 6px; line-height: 1.5; }
+.makna { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 8px; line-height: 1.5; }
+.audio-row { text-align: center; margin: 4px 0 10px; }
+.audio-btn { flex: none; padding: 8px 14px; font-size: 14px; }
+
+/* ---------- profile ---------- */
+.field-label { display: block; font-weight: 700; margin: 14px 0 2px; color: var(--gold-2); font-size: 14px; }
+.muted { color: var(--muted); font-weight: 400; }
+.gender-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.gender-opt { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 10px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .05); color: #fff; cursor: pointer; font: inherit; text-align: center; }
+.gender-opt .g-ic { font-size: 34px; }
+.gender-opt small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.gender-opt.on { border-color: var(--gold); background: rgba(232, 184, 74, .16); box-shadow: 0 0 0 3px rgba(232, 184, 74, .25); }
+
+/* ---------- report & references ---------- */
+.report-box { width: 100%; margin-top: 10px; padding: 12px; border-radius: 12px; border: 1px solid rgba(232, 184, 74, .4); background: var(--deep); color: #fff; font: 13px/1.5 ui-monospace, Consolas, monospace; resize: vertical; user-select: text; }
+.ref-list { padding-left: 22px; line-height: 1.5; }
+.ref-list li { margin-bottom: 10px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.btn-row .btn { flex: 1 1 200px; }
+.cert .ckelas { margin: -4px 0 8px; }
+@media (max-width: 520px) { .gender-pick { grid-template-columns: 1fr; } }

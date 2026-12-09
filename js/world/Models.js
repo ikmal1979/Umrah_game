@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const KAABAH = { hw: 5.5, hd: 6, h: 13, doorX: -2.5 };
+// Hijr Ismail wall: outer/inner radius and the angular size of each end opening.
+export const HIJR = { R: 4.8, r: 4.15, gap: 0.62 };
 
 function mat(name, color, opts = {}) {
   const m = new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, ...opts });
@@ -83,9 +85,10 @@ export function buildKaabah(M = makeMaterials()) {
   p.add(new THREE.CylinderGeometry(0.33, 0.33, 0.34, 16), M.black, -hw - 0.15, 1.5, hd + 0.15, Math.PI / 2, 0, 0, 1, 1, 1.25);
   // Hijr Ismail: a low semicircular marble wall on the +x face
   const shape = new THREE.Shape();
-  const R = 4.8, r = 4.15;
-  shape.absarc(0, 0, R, -Math.PI / 2, Math.PI / 2, false);
-  shape.absarc(0, 0, r, Math.PI / 2, -Math.PI / 2, true);
+  // The wall stops short of the Kaabah on both sides, leaving the two real openings.
+  const { R, r, gap } = HIJR;
+  shape.absarc(0, 0, R, -Math.PI / 2 + gap, Math.PI / 2 - gap, false);
+  shape.absarc(0, 0, r, Math.PI / 2 - gap, -Math.PI / 2 + gap, true);
   const hijr = new THREE.ExtrudeGeometry(shape, { depth: 1.3, bevelEnabled: false, curveSegments: 24 });
   p.add(hijr, M.marble, hw, 0, 0, -Math.PI / 2, 0, 0);
   // Mizab (gold rain spout) above Hijr Ismail

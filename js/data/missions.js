@@ -39,6 +39,7 @@ export const MISSIONS = [
       { id: 'm3_a', type: 'activity', target: 'ustazah_aisyah', activity: 'dlg_wajib', text: 'Bercakap dengan Ustazah Aisyah', xp: 50 },
       { id: 'm3_b', type: 'activity', target: 'board_wajib', activity: 'act_cat_wajib', text: 'Papan "Rukun, Wajib atau Sunat?"', xp: 100 },
       { id: 'm3_c', type: 'activity', target: 'pakcik_hamid', activity: 'scn_pakcik', text: 'Bantu Pak Cik Hamid (cabaran situasi)', xp: 90 },
+      { id: 'm3_c2', type: 'activity', target: 'kak_salmah', activity: 'scn_salmah', text: 'Jawab soalan Kak Salmah (haid, wuduk & sa\'ie)', xp: 100 },
       { id: 'm3_d', type: 'activity', target: 'ustazah_aisyah', activity: 'quiz_m3', text: 'Kembali kepada Ustazah Aisyah — kuiz Misi 3', xp: 120 },
     ],
   },

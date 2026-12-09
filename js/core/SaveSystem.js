@@ -5,6 +5,8 @@ export function defaultSave() {
   return {
     version: 1,
     name: '',
+    kelas: '',              // kod kelas (pilihan), dipaparkan pada sijil & laporan
+    gender: '',             // 'L' (lelaki) | 'P' (perempuan)
     xp: 0,
     activeMission: 'm1',
     missions: { m1: { unlocked: true, completed: false, step: 0, visited: {} } },

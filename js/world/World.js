@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Colliders } from './Colliders.js';
-import { KAABAH, MODEL_BUILDERS, makeMaterials } from './Models.js';
+import { KAABAH, HIJR, MODEL_BUILDERS, makeMaterials } from './Models.js';
 
 // ---------- layout constants (metres; Kaabah centre = origin) ----------
 export const LAYOUT = {
@@ -255,7 +255,15 @@ export class World {
     this.kaabah = model;
     const { hw, hd } = KAABAH;
     this.colliders.box(-hw - 0.35, hw + 0.35, -hd - 0.35, hd + 0.35);
-    this.colliders.circle(hw, 0, 4.85); // Hijr Ismail
+    // Hijr Ismail: only the low wall blocks; players CAN walk in through the openings
+    // (the tawaf simulation then cancels that lap — a deliberate teaching moment).
+    const mid = (HIJR.R + HIJR.r) / 2, half = (HIJR.R - HIJR.r) / 2;
+    const a0 = -Math.PI / 2 + HIJR.gap, a1 = Math.PI / 2 - HIJR.gap;
+    const n = Math.ceil(((a1 - a0) * mid) / 0.4);
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + ((a1 - a0) * i) / n;
+      this.colliders.circle(hw + Math.cos(a) * mid, -Math.sin(a) * mid, half + 0.04);
+    }
     this.anchors.kaabah = { position: new THREE.Vector3(0, 0, 0), radius: 10.5, meshes: [model], height: 15.5, label: 'Kaabah' };
     // Hotspots around the Kaabah
     const hs = (id, x, z, label, r = 2.2, h = 3.2) => { this.anchors[id] = { position: new THREE.Vector3(x, 0, z), radius: r, meshes: [], height: h, label }; };
@@ -612,6 +620,7 @@ export class World {
       ustazah_aisyah: { x: 25, z: 25, look: [10, 15] },
       ustaz_zaid: { x: -19, z: 74, look: [-5, 80] },
       pakcik_hamid: { x: -27, z: 22, look: [-15, 15] },
+      kak_salmah: { x: -31, z: -9, look: [-18, -4] },
       jemaah_1: { x: -22, z: -30, look: [-10, -20] },
       jemaah_2: { x: 24, z: -29, look: [10, -20] },
       jemaah_3: { x: 33, z: -6, look: [20, -4] },

@@ -9,6 +9,7 @@ export const NPC_DEFS = {
   pakcik_hamid: { name: 'Pak Cik Hamid', role: 'Jemaah', look: { skin: SKIN.tan, outfit: 'ihram', hair: '#d8d8d8', beard: '#e6e6e6' } },
   jemaah_1: { name: 'Abang Faris', role: 'Jemaah', look: { skin: SKIN.medium, outfit: 'ihram', hair: '#1b1410' } },
   jemaah_2: { name: 'Kak Nurul', role: 'Jemaah', look: { skin: SKIN.light, outfit: 'dress', color: '#f6f6f2', accent: '#ffffff', headwear: 'hijab', female: true } },
+  kak_salmah: { name: 'Kak Salmah', role: 'Jemaah Wanita', look: { skin: SKIN.medium, outfit: 'dress', color: '#efe9dd', accent: '#6b4f7a', headwear: 'hijab', female: true } },
   jemaah_3: { name: 'Adik Danial', role: 'Jemaah', look: { skin: SKIN.dark, outfit: 'ihram', hair: '#120d0a', scale: 0.85 } },
   barber: { name: 'Encik Rahman', role: 'Tukang Gunting', look: { skin: SKIN.medium, outfit: 'casual', color: '#ffffff', accent: '#1f3a68', hair: '#2a1f18', headwear: 'kopiah' } },
 };

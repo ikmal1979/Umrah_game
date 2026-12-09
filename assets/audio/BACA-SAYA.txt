@@ -1,0 +1,10 @@
+Folder rakaman audio bacaan (pilihan).
+
+Letakkan rakaman MP3 oleh ustaz / qari yang bertauliah dengan nama fail berikut:
+  niat.mp3     - lafaz niat umrah
+  talbiah.mp3  - talbiah
+  istilam.mp3  - Bismillahi wallahu akbar
+  rabbana.mp3  - doa Rabbana atina (antara Rukun Yamani dan Hajar Aswad)
+
+Kemudian buka js/data/config.js dan tukar nilai fail itu dalam AUDIO kepada true.
+Butang "Dengar bacaan" akan muncul secara automatik dalam permainan.

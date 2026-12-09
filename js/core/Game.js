@@ -12,7 +12,8 @@ import { ProgressSystem } from '../systems/ProgressSystem.js';
 import { TawafSim, SaieSim } from '../systems/Simulations.js';
 import { UI } from '../ui/UI.js';
 import { ActivityRunner } from '../ui/Activities.js';
-import { ACTIVITIES, OBJECT_REVIEW, NPC_IDLE_LINES, ARABIC } from '../data/content.js';
+import { probeAudio } from '../ui/Recitation.js';
+import { ACTIVITIES, OBJECT_REVIEW, NPC_IDLE_LINES, ARABIC, RUMI } from '../data/content.js';
 import { getMission, MISSIONS } from '../data/missions.js';
 
 const QUALITY = {
@@ -76,7 +77,7 @@ export class Game {
     this.world = new World(this.scene, this.quality);
     await this.world.build((p, t) => this.ui.loading(p * 0.9, t));
 
-    this.player = new Player(this.scene);
+    this.player = new Player(this.scene, this.save.gender || 'L');
     this.player.blob.visible = !this.quality.shadows;
     this.rig = new CameraRig(this.camera);
     this.rig.sensitivity = this.save.settings.sensitivity;
@@ -104,6 +105,7 @@ export class Game {
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.persist(); });
     setInterval(() => { if (this.state === 'play') this.persist(); }, 5000);
 
+    probeAudio();
     this.ui.loading(1, 'Siap!');
     this.ui.hideLoading();
     this.state = 'menu';
@@ -123,8 +125,21 @@ export class Game {
     else this.teleportToMissionStart();
     this.ui.updateHUD();
     this.refreshObjective();
-    if (!this.save.name) this.ui.askName(() => this.welcome());
+    if (!this.save.name || !this.save.gender) this.ui.askProfile(() => this.welcome());
     else this.ui.toast(`Selamat kembali, ${this.save.name}!`);
+  }
+
+  get female() { return this.player?.female; }
+
+  /** Switch between the male (ihram) and female character. */
+  setGender(g) {
+    this.save.gender = g === 'P' ? 'P' : 'L';
+    if (this.player.gender !== this.save.gender) {
+      this.cancelSims();
+      this.player.setGender(this.save.gender, this.quality.shadows);
+      this.player.char.setHair(this.save.hair);
+    }
+    this.persist();
   }
 
   welcome() {
@@ -227,6 +242,7 @@ export class Game {
     click('m-badges', () => this.ui.showBadges());
     click('m-settings', () => this.ui.showSettings());
     click('m-help', () => this.ui.showHelp());
+    click('m-rujukan', () => this.ui.showReferences());
   }
 
   showMissions() {
@@ -269,7 +285,9 @@ export class Game {
 
   async runActivity(actId) {
     this.sfx.open();
-    return this.activities.run(ACTIVITIES[actId], { id: actId });
+    // Female players get the `<id>_p` version of an activity when one exists.
+    const act = (this.female && ACTIVITIES[`${actId}_p`]) || ACTIVITIES[actId];
+    return this.activities.run(act, { id: actId });
   }
 
   applyEffects(effects) {
@@ -277,12 +295,14 @@ export class Game {
       if (e === 'shave' || e === 'trim') {
         this.save.hair = e === 'shave' ? 'shaved' : 'trimmed';
         this.player.char.setHair(this.save.hair);
-        this.ui.callout(e === 'shave' ? 'Alhamdulillah — anda telah bercukur. Larangan ihram kini terangkat.' : 'Alhamdulillah — anda telah bergunting. Larangan ihram kini terangkat.');
+        this.ui.callout(e === 'shave' ? 'Alhamdulillah — anda telah bercukur. Larangan ihram kini terangkat.'
+          : this.female ? 'Alhamdulillah — anda telah menggunting sedikit rambut (sekadar hujung jari). Larangan ihram kini terangkat.'
+          : 'Alhamdulillah — anda telah bergunting. Larangan ihram kini terangkat.');
       }
       if (e === 'talbiah') {
         this.talbiahOn = true;
         this.ui.talbiah(ARABIC.talbiah);
-        this.ui.callout('Anda kini dalam ihram. Sunat bertalbiah sehingga memulakan tawaf.', { arabic: ARABIC.talbiah }, 7);
+        this.ui.callout(`Anda kini dalam ihram. Sunat bertalbiah sehingga memulakan tawaf${this.female ? ' (wanita memperlahankan suara)' : ' (lelaki menguatkan suara)'}.`, { arabic: ARABIC.talbiah, sub: RUMI.talbiah }, 7);
       }
     }
   }
@@ -334,7 +354,7 @@ export class Game {
     // ---- not the current target ----
     if (id === 'hs_hajar' && this.tawaf.active) {
       this.player.char.gesture('istilam');
-      this.ui.callout('Istilam: berisyarat ke arah Hajar Aswad sambil bertakbir', { arabic: ARABIC.istilam });
+      this.ui.callout('Istilam: berisyarat ke arah Hajar Aswad sambil bertakbir', { arabic: ARABIC.istilam, sub: RUMI.istilam });
       return;
     }
     if (id === 'zamzam') {
@@ -373,13 +393,14 @@ export class Game {
   // ------------------------------------------------------------ simulations
   startTawaf(o) {
     this.tawafObjective = o;
-    this.tawaf.start(this.player);
-    this.player.char.setIdtiba(true);
+    this.tawaf.start(this.player, { female: this.female });
+    if (!this.female) this.player.char.setIdtiba(true);
     this.player.char.gesture('istilam');
     this.world.tawafLine.visible = true;
     if (this.talbiahOn) { this.talbiahOn = false; this.ui.talbiah(null); this.ui.toast('Talbiah dihentikan apabila memulakan tawaf.'); }
     this.ui.sim(true, { title: 'TAWAF', count: 0, frac: 0, sub: 'Kaabah di sebelah KIRI', time: 0 });
-    this.ui.callout('Bismillah! Mulakan tawaf dari garisan hijau Hajar Aswad. Bahu kanan dibuka (idtiba\').', { arabic: ARABIC.istilam, sub: 'Kaabah di sebelah kiri • 7 pusingan • Shift/joystick penuh untuk ramal' }, 6);
+    if (this.female) this.ui.callout('Bismillah! Mulakan tawaf dari garisan hijau Hajar Aswad, badan selari dengan Hajar Aswad.', { arabic: ARABIC.istilam, sub: 'Kaabah di sebelah kiri • 7 pusingan • Wanita berjalan seperti biasa (tiada idtiba\' dan ramal)' }, 6);
+    else this.ui.callout('Bismillah! Mulakan tawaf dari garisan hijau Hajar Aswad, badan selari dengan Hajar Aswad. Bahu kanan dibuka (idtiba\').', { arabic: ARABIC.istilam, sub: 'Kaabah di sebelah kiri • 7 pusingan • Shift/joystick penuh untuk ramal' }, 6);
   }
 
   _tawafHooks() {
@@ -388,13 +409,19 @@ export class Game {
       lap: (n) => {
         this.sfx.lap();
         this.player.char.gesture('istilam');
-        this.ui.callout(`Pusingan ${n} selesai! Istilam ke arah Hajar Aswad.`, { arabic: ARABIC.istilam, sub: n < 3 ? 'Sunat ramal (berlari-lari anak) pada 3 pusingan pertama' : `${7 - n} pusingan lagi` });
+        this.ui.callout(`Pusingan ${n} selesai! Istilam ke arah Hajar Aswad.`, { arabic: ARABIC.istilam, sub: n < 3 && !this.female ? 'Sunat ramal (berlari-lari anak) pada 3 pusingan pertama' : `${7 - n} pusingan lagi` });
       },
       warn: (msg) => { this.ui.toast(msg, 'warn', 2600); this.sfx.wrong(); },
       callout: (text, extra) => this.ui.callout(text, extra),
+      invalid: (n) => {
+        this.sfx.wrong();
+        this.ui.toast(`✖ Pusingan tidak sah! Anda masuk ke dalam Hijr Ismail.`, 'warn', 4000);
+        this.ui.callout(`Pusingan ke-${n} TIDAK SAH — Hijr Ismail adalah sebahagian daripada Kaabah.`, { sub: 'Kembali ke garisan Hajar Aswad dan ulang pusingan ini di LUAR Hijr Ismail.' }, 6);
+      },
       ramal: (ok) => {
-        if (ok) { this.progress.awardBadge('b_ramal'); this.progress.addXPOnce(`ramal:${this.save.activeMission}`, 20, 'Sunnah ramal'); }
-        else this.ui.toast('Tip: Lelaki sunat ramal (berlari-lari anak) pada 3 pusingan pertama.');
+        const reason = this.female ? 'Berjalan biasa (wanita tidak ramal)' : 'Sunnah ramal';
+        if (ok) { this.progress.awardBadge('b_ramal'); this.progress.addXPOnce(`ramal:${this.save.activeMission}`, 20, reason); }
+        else this.ui.toast(this.female ? 'Tip: Wanita tidak disunatkan ramal — berjalan seperti biasa dengan tenang.' : 'Tip: Lelaki sunat ramal (berlari-lari anak) pada 3 pusingan pertama.');
       },
       done: (r) => {
         this.player.char.setIdtiba(false);
@@ -404,7 +431,8 @@ export class Game {
         st.tawafCount++;
         if (!st.tawafBest || r.time < st.tawafBest) st.tawafBest = r.time;
         if (r.perfect) this.progress.awardBadge('b_tawaf');
-        this.ui.callout('Alhamdulillah, tawaf 7 pusingan selesai! Tutup semula bahu kanan — idtiba\' hanya semasa tawaf.', null, 6);
+        if (this.female) this.ui.callout('Alhamdulillah, tawaf 7 pusingan selesai! Seterusnya: solat sunat tawaf.', null, 6);
+        else this.ui.callout('Alhamdulillah, tawaf 7 pusingan selesai! Tutup bahu kanan ketika solat sunat tawaf — idtiba\' disambung semula semasa sa\'ie.', null, 7);
         this.missions.completeObjective(this.tawafObjective, r.perfect ? 1 : 0.8);
         this.refreshObjective();
       },
@@ -413,9 +441,11 @@ export class Game {
 
   startSaie(o) {
     this.saieObjective = o;
-    this.saie.start();
+    this.saie.start({ female: this.female });
+    // Idtiba' is also sunnah during sa'ie (the sahih view in the Syafie school).
+    if (!this.female) this.player.char.setIdtiba(true);
     this.ui.sim(true, { title: 'SA\'IE', count: 0, frac: 0, sub: 'Menuju Marwah ➜', time: 0 });
-    this.ui.callout('Mulakan sa\'ie dari Bukit Safa. Sunat menghadap Kaabah, bertakbir dan berdoa.', { arabic: ARABIC.baqarah158, sub: 'Safa → Marwah = 1 kali • 7 kali • berakhir di Marwah' }, 6);
+    this.ui.callout(`Mulakan sa\'ie dari Bukit Safa. Sunat menghadap Kaabah, bertakbir dan berdoa.${this.female ? '' : ' Bahu kanan dibuka semula (idtiba\').'}`, { arabic: ARABIC.baqarah158, sub: 'Safa → Marwah = 1 kali • 7 kali • berakhir di Marwah' }, 6);
   }
 
   _saieHooks() {
@@ -430,11 +460,12 @@ export class Game {
       callout: (text) => this.ui.callout(text, null, 3),
       done: (r) => {
         this.ui.sim(false);
+        this.player.char.setIdtiba(false);
         const st = this.save.stats;
         st.saieCount++;
         if (!st.saieBest || r.time < st.saieBest) st.saieBest = r.time;
         this.progress.awardBadge('b_saie');
-        if (r.green) this.progress.addXPOnce(`green:${this.save.activeMission}`, 15, 'Sunnah di zon lampu hijau');
+        if (r.green) this.progress.addXPOnce(`green:${this.save.activeMission}`, 15, this.female ? 'Berjalan biasa di zon lampu hijau' : 'Sunnah di zon lampu hijau');
         this.ui.callout('Alhamdulillah, sa\'ie 7 kali selesai di Marwah! Seterusnya: bertahallul.', null, 6);
         this.missions.completeObjective(this.saieObjective);
         this.refreshObjective();
